@@ -1,16 +1,22 @@
 
 const express = require('express');
+const path = require('path');
 
 const app = express();
 
 const PORT = process.env.PORT || 8080;
 
-// Serve HTML files from public folder
-app.use(express.static('public'));
+// Serve HTML files
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Home page
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // API 1 - Cloud Services
 app.get('/api/services', (req, res) => {
-    const services = [
+    res.json([
         {
             serviceId: 1,
             serviceName: 'Amazon EC2',
@@ -35,9 +41,7 @@ app.get('/api/services', (req, res) => {
             category: 'PaaS',
             pricingModel: 'Pay per usage'
         }
-    ];
-
-    res.json(services);
+    ]);
 });
 
 // API 2 - System Status
@@ -49,7 +53,11 @@ app.get('/api/status', (req, res) => {
     });
 });
 
-// Start the server
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+// Start locally
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
+
+module.exports = app;
